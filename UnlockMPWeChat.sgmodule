@@ -1,9 +1,9 @@
 #!name=解除公众号文章与合集复制限制
-#!desc=针对 mp.weixin.qq.com 注入解除选中、右键与复制限制的脚本
+#!desc=针对 qq.com 注入解除选中、右键与复制限制的脚本
 #!system=mac
 
 [MITM]
-hostname = %APPEND% mp.weixin.qq.com
+hostname = %APPEND% qq.com
 
-[Body Rewrite]
-http-response ^https?:\/\/mp\.weixin\.qq\.com\/(s|mp\/appmsgalbum) </body> <script>(function(){['copy','cut','contextmenu','selectstart','mousedown','mouseup','keydown'].forEach(function(e){window.addEventListener(e,function(ev){ev.stopPropagation()},true);document.addEventListener(e,function(ev){ev.stopPropagation()},true)});function u(){if(!document.getElementById('surge-unlock')){var s=document.createElement('style');s.id='surge-unlock';s.innerHTML='*{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}';(document.head||document.documentElement).appendChild(s)}if(document.body){document.body.oncopy=document.body.onselectstart=document.body.oncontextmenu=null}}u();setInterval(u,1500)})()</script></body>
+[Script]
+wechat-unlock = type=http-response,pattern=^https?:\/\/mp\.weixin\.qq\.com\/(s|mp\/appmsgalbum),requires-body=1,max-size=0,script-content=let body = $response.body; if (body && body.indexOf('</body>') !== -1) { const js = `<script>(function(){['copy','cut','contextmenu','selectstart','mousedown','mouseup','keydown'].forEach(function(e){window.addEventListener(e,function(ev){ev.stopPropagation()},true);document.addEventListener(e,function(ev){ev.stopPropagation()},true)});function u(){if(!document.getElementById('surge-unlock')){var s=document.createElement('style');s.id='surge-unlock';s.innerHTML='*{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}';(document.head||document.documentElement).appendChild(s)}if(document.body){document.body.oncopy=document.body.onselectstart=document.body.oncontextmenu=null}}u();setInterval(u,1500)})()</script></body>`; body = body.replace('</body>', js); } $done({ body });
